@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Anatop-at Aprende: anatomía para sanitarios</title>
+<meta name="claude:search" content="Web para estudiar anatomía con cuerpo masculino y femenino por capas y sistemas, recorridos guardados con resumen ilustrado, casos clínicos para emergencias y auxiliar de enfermería y práctica de codificación CIE-10-ES.">
+<style>
+:root{color-scheme:light;--bg:#eef3f4;--card:#fff;--ink:#12303a;--mute:#56727b;--line:#c9d8dc;--acc:#0b6e8a;--hi:#e0457b;--skin:#dbe7e9}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d1b21;--card:#142830;--ink:#e3f0f2;--mute:#93b0b8;--line:#2a454f;--acc:#53c3df;--hi:#ff77a6;--skin:#1f3a44}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d1b21;--card:#142830;--ink:#e3f0f2;--mute:#93b0b8;--line:#2a454f;--acc:#53c3df;--hi:#ff77a6;--skin:#1f3a44}
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:920px;margin:auto;padding:16px}h1{font:700 1.7rem/1.15 Georgia,serif;margin:4px 0 12px}
+button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 13px;cursor:pointer}
+button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.atlas{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.atlas>div{flex:1 1 280px;min-width:0}
+svg{display:block;width:100%;max-width:340px;margin:auto}
+.body{fill:var(--skin)}.o{cursor:pointer;stroke:var(--card);stroke-width:1.5}.o.sel{fill:var(--hi)!important}.o:focus-visible{stroke:var(--ink);stroke-width:3}
+details,.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0}
+summary{cursor:pointer;font-weight:600}.mute{color:var(--mute);font-size:.9rem}
+.sum{display:grid;grid-template-columns:90px 1fr;gap:12px;align-items:start}
+canvas{display:block;width:100%!important;height:auto!important;max-width:420px;margin:auto;background:#000;border-radius:12px;touch-action:none}
+#st{background:#000;border-radius:12px;box-shadow:0 0 0 1px #35e6ff,0 0 18px #35e6ff66}.dark{background:#000;color:#e8f4ff;padding:12px;border-radius:12px}.dark .box{background:#08111c;border-color:#1d3a5c;color:#e8f4ff}.dark img,.sum img{width:100%;border-radius:8px}.chip{display:inline-block;border-radius:12px;padding:2px 9px;margin:2px;color:#111;font-size:.85rem}
+header{border-bottom:2px solid var(--acc);margin-bottom:8px}header h1{margin-bottom:0}header h1 span{font-weight:400}#tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:8px 0;margin:0}footer{margin-top:24px;border-top:1px solid var(--line)}button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media print{nav,.noprint{display:none}}
+</style></head><body><main>
+<header><h1>Anatop-at <span>Aprende</span></h1><p class="mute">Anatomía en 3D, casos prácticos y documentación clínica para futuros profesionales sanitarios.</p></header>
+<nav class="row" id="tabs"></nav>
+<section id="v"></section>
+<footer class="mute"><p>Material formativo con modelos simplificados. No sustituye a los protocolos de tu centro ni al criterio de un profesional sanitario.</p></footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const S={dig:['Digestivo','#c97f2c','Transforma los alimentos en nutrientes, los absorbe y elimina los residuos.','Boca → faringe → esófago → estómago → intestino delgado → intestino grueso → recto → ano. Hígado y páncreas vierten en el duodeno.'],
+res:['Respiratorio','#4a9fd0','Intercambia oxígeno y dióxido de carbono.','Fosas nasales → faringe → laringe → tráquea → bronquios → bronquiolos → alvéolos.'],
+cir:['Circulatorio','#c63d3d','Transporta oxígeno, nutrientes y hormonas.','Venas cavas → aurícula derecha → ventrículo derecho → arteria pulmonar → pulmones → venas pulmonares → aurícula izquierda → ventrículo izquierdo → aorta.'],
+ner:['Nervioso','#d3a81e','Recibe información, la integra y genera respuestas.','Receptor → nervio sensitivo → médula → encéfalo → médula → nervio motor → efector.'],
+uri:['Urinario','#8a63b8','Filtra la sangre y regula líquidos y electrolitos.','Riñón → uréter → vejiga → uretra.'],
+end:['Endocrino','#2f9e77','Regula funciones mediante hormonas.','Hipotálamo → hipófisis → glándula diana → sangre → tejido; control por retroalimentación.'],
+rep:['Reproductor','#d96a9a','Produce gametos y hormonas sexuales.',{h:'Testículo → epidídimo → conducto deferente → conducto eyaculador → uretra.',m:'Ovario → trompa de Falopio → útero → cérvix → vagina.'}],
+oseo:['Óseo','#9a9684','Sostiene, protege, permite el movimiento y produce células sanguíneas.','Cráneo → columna → caja torácica → pelvis → extremidades.'],
+mus:['Muscular','#b05a4a','Genera movimiento, postura y calor.','Impulso nervioso → placa motora → calcio → contracción → palanca ósea.'],
+lin:['Linfático','#6f9a3a','Drena líquido intersticial y participa en la defensa.','Capilares linfáticos → vasos → ganglios → conducto torácico → vena subclavia.']};
+const e=(x,y,a,b)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}"/>`;
+const r=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/>`;
+const p=d=>`<path d="${d}"/>`;
+// id, sistema, nombre, función, forma, sexo
+const O=[
+['enc','ner','Encéfalo','Controla pensamiento, movimiento, sentidos y funciones vitales.',e(150,32,22,19)],
+['med','ner','Médula espinal','Conduce señales y coordina reflejos.',r(147,54,6,165)],
+['hip','end','Hipófisis','Dirige otras glándulas endocrinas.',e(150,43,5,5)],
+['tir','end','Tiroides','Regula el metabolismo.',e(143,82,7,6)+e(157,82,7,6)],
+['pan','end','Páncreas','Secreta insulina y glucagón, además de enzimas digestivas.',e(158,177,23,6)],
+['tra','res','Tráquea','Conduce el aire a los bronquios.',r(146,70,8,45)],
+['pul','res','Pulmones','Realizan el intercambio de gases en los alvéolos.',p('M142 100Q108 100 107 160L142 150Z')+p('M158 100Q192 100 193 160L158 150Z')],
+['cor','cir','Corazón','Bombea la sangre por los circuitos pulmonar y sistémico.',p('M152 127C166 112 185 132 157 160C137 143 138 120 152 127Z')],
+['aor','cir','Aorta y vena cava','Grandes vasos que distribuyen y recogen la sangre.',r(141,150,6,85)+r(154,160,6,75)],
+['eso','dig','Esófago','Lleva el bolo al estómago por peristaltismo.',r(148,70,5,93)],
+['hig','dig','Hígado','Metaboliza, almacena glucógeno, depura y produce bilis.',p('M112 162Q150 152 162 165L120 188Q110 182 112 162Z')],
+['est','dig','Estómago','Mezcla el alimento e inicia la digestión de proteínas.',p('M155 160Q188 158 182 182Q170 196 148 184Q170 180 155 160Z')],
+['idl','dig','Intestino delgado','Completa la digestión y absorbe nutrientes.',e(150,221,23,21)],
+['igr','dig','Intestino grueso','Absorbe agua y forma las heces.',p('M118 246V192H182V246H166V208H134V246Z')],
+['rin','uri','Riñones','Filtran la sangre y forman la orina.',e(127,192,9,15)+e(173,192,9,15)],
+['ure','uri','Uréteres','Llevan la orina a la vejiga.',p('M126 207L144 252L148 250L131 206Z')+p('M174 207L156 252L152 250L169 206Z')],
+['vej','uri','Vejiga','Almacena la orina.',e(150,260,14,11)],
+['ova','rep','Ovarios','Producen óvulos, estrógenos y progesterona.',e(128,246,7,6)+e(172,246,7,6),'m'],
+['ute','rep','Útero y trompas','Alojan la fecundación (trompas) y el embarazo (útero).',p('M130 241H170L157 250L153 271H147L143 250Z'),'m'],
+['pro','rep','Próstata','Aporta líquido al semen.',e(150,275,8,6),'h'],
+['tes','rep','Testículos','Producen espermatozoides y testosterona.',e(142,300,7,9)+e(158,300,7,9),'h'],
+['cra','oseo','Cráneo','Protege el encéfalo.',p('M124 36C124 2 176 2 176 36L168 58H132ZM132 36C132 16 168 16 168 36L162 50H138Z')],
+['cos','oseo','Costillas y columna','Protegen corazón y pulmones y sostienen el tronco.',r(146,95,8,150)+[108,124,140,156].map(y=>r(112,y,76,6)).join('')],
+['pel','oseo','Pelvis','Soporta el peso y protege órganos pélvicos.',p('M115 238L150 256L185 238L175 280H125Z')],
+['fem','oseo','Fémur','Hueso más largo; transmite el peso a la rodilla.',r(127,285,11,100)+r(162,285,11,100)],
+['pec','mus','Pectorales','Mueven el brazo hacia delante y al centro.',e(127,120,21,15)+e(173,120,21,15)],
+['bic','mus','Bíceps','Flexiona el codo y supina el antebrazo.',e(91,150,10,28)+e(209,150,10,28)],
+['abd','mus','Abdominales','Flexionan el tronco y contienen las vísceras.',r(133,160,34,75)],
+['cua','mus','Cuádriceps','Extiende la rodilla.',e(132,335,15,50)+e(168,335,15,50)],
+['baz','lin','Bazo','Filtra la sangre y retira glóbulos rojos viejos.',e(187,170,9,14)],
+['gan','lin','Ganglios linfáticos','Filtran la linfa y activan defensas.',[[138,75],[162,75],[108,108],[192,108],[130,272],[170,272]].map(a=>e(...a,5,5)).join('')]];
+const fig=(sx,shapes)=>`<svg viewBox="50 0 200 460" role="group" aria-label="Cuerpo ${sx=='h'?'de hombre':'de mujer'}"><g class="body">${e(150,37,28,35)}${r(140,60,20,30)}<path d="${sx=='h'?'M95 90H205L223 250H203L184 140L180 230L190 290L180 450H157L150 310L143 450H120L110 290L120 230L116 140L97 250H77Z':'M106 90H194L220 250H202L178 140L170 210L198 285L178 450H157L150 310L143 450H122L102 285L130 210L122 140L98 250H80Z'}"/></g>${shapes}</svg>`;
+const shape=(o,sel,click)=>`<g class="o${sel?' sel':''}" fill="${S[o[1]][1]}" ${click?`data-o="${o[0]}" tabindex="0" role="button" aria-label="${o[2]}"`:''}><title>${o[2]}</title>${o[4]}</g>`;
+const ruta=(k,sx)=>typeof S[k][3]=='string'?S[k][3]:S[k][3][sx];
+const C={
+'Emergencias (TES)':[['Varón de 58 años, dolor opresivo en el pecho, sudoroso y pálido.','¿Qué haces primero?',['Que camine hasta la ambulancia','Valoración ABCDE, reposo, monitorizar y avisar al centro coordinador','Darle de comer'],1,'Sospecha de síndrome coronario: reposo, constantes, ECG según protocolo y soporte avanzado.'],['Mujer de 24 años asmática, habla con palabras sueltas y tiene sibilancias.','¿Cuál es la actuación adecuada?',['Tumbarla boca arriba','Sentada, oxígeno según protocolo y pedir soporte avanzado','Esperar 30 minutos'],1,'No poder completar frases indica crisis grave.']],
+'Auxiliar de enfermería (TCAE)':[['Paciente encamado con enrojecimiento en el sacro que no palidece al presionar.','¿Qué haces?',['Masajear la zona','Aliviar la presión con cambios posturales y avisar a enfermería','Aplicar alcohol'],1,'Es compatible con lesión por presión de categoría 1. No se masajea.'],['Anciano que tose al beber agua durante la comida.','¿Qué haces?',['Seguir dándole líquidos con pajita','Parar, mantenerlo incorporado y avisar a enfermería','Acostarlo'],1,'Posible disfagia con riesgo de aspiración.']],
+'Documentación (CIE-10-ES)':[['Alta: apendicitis aguda, sin más especificación.','Elige el código',['K35.80','N39.0','I10'],0,'K35.80: apendicitis aguda no especificada. Capítulo de aparato digestivo.'],['Úlcera por presión en región sacra, estadio 2.','Elige el código',['L89.152','E11.9','J18.9'],0,'L89.152 recoge localización (sacra) y estadio (2) en un solo código.'],['Fractura cerrada de cuello de fémur derecho, parte no especificada, contacto inicial.','Elige el código',['S72.001A','J45.901','I21.9'],0,'El 7.º carácter A indica contacto inicial por fractura cerrada.']]};
+const mas=(g,l)=>l.forEach(s=>{const[a,b,c,d,e,f]=s.split('|');C[g].push([a,b,[c,d,e],0,f])});
+mas('Emergencias (TES)',['Corte en el antebrazo con sangrado abundante.|¿Primera medida?|Presión directa sobre la herida|Lavar durante 10 minutos|Elevar y esperar|La compresión directa es la primera medida ante una hemorragia externa.',
+'Diabético confuso, glucemia 42 mg/dL, puede tragar.|¿Qué haces?|Dar azúcar de absorción rápida por boca y reevaluar|Administrarle su insulina|Dejarle dormir|Hipoglucemia con deglución conservada: glúcidos orales y nuevo control.',
+'Mujer de 70 años con boca torcida y brazo débil desde hace 20 minutos.|¿Qué es prioritario?|Activar código ictus y anotar la hora de inicio|Darle aspirina|Esperar a ver si mejora|El tratamiento depende del tiempo transcurrido y antes hay que descartar hemorragia.',
+'Adulto inconsciente que no respira con normalidad.|¿Secuencia correcta?|Pedir ayuda y DEA, iniciar RCP 30:2|Posición lateral de seguridad|Buscar documentación|RCP precoz y desfibrilación mejoran la supervivencia.',
+'Tras comer frutos secos: urticaria, voz ronca y dificultad respiratoria.|¿Qué es prioritario?|Adrenalina intramuscular según protocolo y soporte avanzado|Solo un antihistamínico|Provocar el vómito|Es compatible con anafilaxia; la adrenalina no debe retrasarse.',
+'Accidente múltiple (START): víctima que no camina y respira a 36 rpm.|¿Qué color?|Rojo|Amarillo|Verde|Más de 30 respiraciones por minuto es prioridad inmediata.',
+'Motorista con disnea creciente, un hemitórax sin ruidos, yugulares ingurgitadas e hipotensión.|¿Qué sospechas?|Neumotórax a tensión: soporte avanzado inmediato|Crisis de ansiedad|Fractura de tobillo|Es una urgencia vital que requiere descompresión por personal capacitado.']);
+mas('Auxiliar de enfermería (TCAE)',['Paciente con sonda vesical.|¿Dónde va la bolsa?|Por debajo de la vejiga y sin tocar el suelo|Sobre la cama|En el suelo|Así se evita el reflujo y la contaminación.',
+'Tras varios días encamado, quiere levantarse.|¿Cómo actuar?|Sentarlo primero al borde y vigilar mareo|Ponerlo de pie rápido|Que vaya solo|Previene caídas por hipotensión ortostática.',
+'Alimentación por sonda nasogástrica.|¿Qué posición?|Cabecera a 30-45 grados|Decúbito supino plano|Trendelenburg|Reduce el riesgo de broncoaspiración.',
+'Aislamiento por Clostridioides difficile.|¿Higiene de manos tras quitarte los guantes?|Agua y jabón|Solo solución alcohólica|Ninguna|El alcohol no elimina las esporas.',
+'Operado de prótesis de cadera por vía posterior.|¿Qué se debe evitar?|Cruzar las piernas y flexionar más de 90 grados|Mover los tobillos|Usar almohada abductora|Esos movimientos favorecen la luxación.',
+'Encamado con pantorrilla hinchada, caliente y dolorosa.|¿Qué haces?|No masajear, mantener reposo y avisar ya|Dar un masaje|Animarle a caminar mucho|Puede ser una trombosis venosa profunda.',
+'Encuentras a una paciente en el suelo tras una caída, se queja de la cadera.|¿Qué haces?|No moverla, acompañarla y avisar a enfermería|Levantarla tú solo|Sentarla en el sillón|Movilizar una posible fractura puede agravarla.']);
+mas('Documentación (CIE-10-ES)',['Neumonía por Streptococcus pneumoniae.|Elige el código|J13|J18.9|J15.9|Si consta el germen no se usa el código inespecífico.',
+'Diabetes tipo 2 con nefropatía diabética.|Elige el código|E11.21|E11.9|E10.21|E11.21 combina tipo de diabetes y complicación.',
+'Asma con exacerbación aguda, sin más datos.|Elige el código|J45.901|J45.909|J45.902|J45.901 indica exacerbación aguda; J45.902, estado asmático.',
+'Hipertensión y enfermedad renal crónica estadio 3.|Código de combinación|I12.9|I10|I13.10|I12.9 más el código N18 del estadio; la clasificación presume relación causal.',
+'Hipertensión e insuficiencia cardíaca.|Código de combinación|I11.0|I10|I12.9|I11.0 más el código I50 del tipo de insuficiencia.']);
+let prog={},grupo='Emergencias (TES)';try{prog=JSON.parse(localStorage.getItem('casos'))||{}}catch(x){}
+function casos(){const cs=C[grupo],i=prog[grupo]||0,tabs=`<div class="row">${Object.keys(C).map(g=>btn(g,`data-g="${g}"`,g==grupo)).join('')}</div>`,ins='<details><summary>Instrucciones</summary>Elige tu perfil, lee el caso y toca una respuesta. Si aciertas se desbloquea el siguiente; si fallas, revisa la explicación e inténtalo de nuevo. La dificultad sube de básico a avanzado. Sigue siempre el protocolo de tu centro.</details>';
+if(i>=cs.length)return tabs+ins+`<div class="box"><b>Has completado los ${cs.length} casos.</b><div class="row">${btn('Empezar de nuevo','data-re="1"')}</div></div>`;
+const c=cs[i],k=grupo+i,a=ans[k],n=c[2].length;return tabs+ins+`<p class="mute">Caso ${i+1} de ${cs.length}. Nivel ${i<3?'básico':i<6?'intermedio':'avanzado'}.</p><progress max="${cs.length}" value="${i}" style="width:100%"></progress><div class="box">${c[0]}<br><b>${c[1]}</b><div class="row">${c[2].map((t,j)=>(j+i)%n).map(j=>btn(c[2][j],`data-k="${k}" data-a="${j}"`,a===j)).join('')}</div>${a!=null?`<b>${a===c[3]?'Correcto.':'No es esa.'}</b> ${a===c[3]?c[4]+'<div class="row">'+btn('Siguiente caso','data-sig="1"')+'</div>':'Pista: piensa en la seguridad del paciente y en lo más específico.'}`:''}</div>`}
+const CIE=[['I10','Hipertensión esencial (primaria)'],['I21.9','Infarto agudo de miocardio, no especificado'],['J18.9','Neumonía, microorganismo no especificado'],['J45.901','Asma no especificada con exacerbación aguda'],['E11.9','Diabetes mellitus tipo 2 sin complicaciones'],['K35.80','Apendicitis aguda no especificada'],['N39.0','Infección de vías urinarias, sitio no especificado'],['L89.152','Úlcera por presión sacra, estadio 2'],['S72.001A','Fractura de cuello de fémur derecho, contacto inicial, cerrada']];
+let tab='Atlas',sx='h',capa='dig',sel=null,log=[],ans={};
+try{log=JSON.parse(localStorage.getItem('ruta'))||[]}catch(x){}
+const save=()=>{try{localStorage.setItem('ruta',JSON.stringify(log))}catch(x){}};
+const btn=(t,a,on)=>`<button ${a} aria-pressed="${!!on}">${t}</button>`;
+function draw(){
+$('#tabs').innerHTML=['Atlas','Mi recorrido ('+log.length+')','Casos','CIE-10'].map(t=>btn(t,`data-t="${t.split(' (')[0]}"`,t.startsWith(tab))).join('');
+let h='';
+if(tab=='Atlas'){
+const list=O.filter(o=>o[1]==capa&&(!o[5]||o[5]==sx)),o=list.find(o=>o[0]==sel);
+h=`<div class="row">${btn('Hombre','data-s="h"',sx=='h')}${btn('Mujer','data-s="m"',sx=='m')}</div><div class="row">${Object.keys(S).map(k=>btn(S[k][0],`data-c="${k}"`,k==capa)).join('')}</div>
+<div class="atlas"><div><div id="st"></div><div class="row">${btn('Acercar','data-zm="0.8"')}${btn('Alejar','data-zm="1.25"')}${btn('Cuerpo entero',`data-s="${sx}"`)}${btn('Ver todos los órganos','data-all="1"',all)}</div><p class="mute">Arrastra para girar. Toca un órgano.</p></div><div>
+${o?`<div class="box" aria-live="polite"><b>${o[2]}</b><br>${o[3]}<div class="row">${btn('Ampliar en 3D',`data-z="${o[0]}"`)}</div></div>`:'<p class="mute">Toca un órgano del cuerpo o de la lista.</p>'}
+<details><summary>Sistema ${S[capa][0].toLowerCase()}: funcionamiento</summary>${S[capa][2]}</details>
+<details open><summary>Ruta por colores</summary>${chips(capa,sx)}<div class="row">${btn('Ver resumen de esta ruta',`data-r="${capa}"`)}</div></details>
+${list.map(o=>`<details${o[0]==sel?' open':''}><summary data-o="${o[0]}">${o[2]}</summary>${o[3]}${partes(o[0])}</details>`).join('')}</div></div>`;
+if(det)h=detail();
+}else if(tab=='Mi recorrido'){
+const sis=[...new Set(log.map(l=>S[O.find(o=>o[0]==l.o)[1]][0]))];
+h=log.length?`<div class="box">Has explorado <b>${log.length}</b> pasos de <b>${sis.length}</b> sistemas: ${sis.join(', ')}.<br><span class="mute">${log.map(l=>O.find(o=>o[0]==l.o)[2]).join(' → ')}</span></div>`+log.map((l,i)=>{const o=O.find(o=>o[0]==l.o);return`<div class="box sum"><img alt="${o[2]} en el maniquí 3D" src="${snap(l.s,[o[0]])}"><div><b>${i+1}. ${o[2]}</b> (${l.s=='h'?'hombre':'mujer'}, ${S[o[1]][0].toLowerCase()})<br>${o[3]}${partes(o[0])}<span class="mute">Ruta del sistema: ${ruta(o[1],l.s)}</span></div></div>`}).join('')+'<p class="mute">Para guardarlo en PDF usa Exportar → PDF en el menú del artefacto.</p><button class="noprint" data-x>Borrar recorrido</button>':'<p>Aún no hay pasos. Toca un órgano en el Atlas y se guardará aquí.</p>';
+}else if(tab=='Casos'){
+h=casos();
+}else if(tab=='Resumen'){h=resumen();
+}else h=`<h2>Documentación clínica con CIE-10-ES</h2><p>España usa la CIE-10-ES; su 6.ª edición está vigente desde enero de 2026.</p>
+<details open><summary>Cómo se codifica</summary>1. Lee el informe completo. 2. Identifica diagnóstico principal y secundarios. 3. Busca el término en el Índice Alfabético. 4. Verifica en la Lista Tabular (inclusiones, exclusiones, caracteres obligatorios).</details>
+<details><summary>Estructura del código</summary>De 3 a 7 caracteres. Los tres primeros son la categoría; los siguientes detallan causa, localización o gravedad.</details>
+<div class="box">${CIE.map(c=>`<p><b>${c[0]}</b> ${c[1]}</p>`).join('')}<span class="mute">Selección orientativa: comprueba cada código en la Lista Tabular oficial.</span></div>`;
+$('#v').innerHTML=h;
+after();
+}
+function act(t){
+const g=t.closest('[data-t],[data-s],[data-c],[data-o],[data-a],[data-x],[data-z],[data-p],[data-r],[data-all],[data-zm],[data-b],[data-g],[data-sig],[data-re]');if(!g)return;const d=g.dataset;
+if(d.zm){zoom*=+d.zm;paint();return}
+if(d.t||d.s||d.c||d.b){det=null;part=null;zoom=1}if(d.c)foco=!(foco&&capa===d.c&&!sel);if(d.t||d.s)foco=false;
+if(d.z){det=d.z;part=null;zoom=1}if(d.p)part=part===+d.p?null:+d.p;if(d.all)all=!all;
+if(d.r){ruteo=d.r;tab='Resumen';scrollTo(0,0)}
+if(d.g)grupo=d.g;if(d.sig)prog[grupo]=(prog[grupo]||0)+1;if(d.re){prog[grupo]=0;Object.keys(ans).forEach(k=>k.startsWith(grupo)&&delete ans[k])}
+if(d.sig||d.re)try{localStorage.setItem('casos',JSON.stringify(prog))}catch(x){}
+if(d.t)tab=d.t;if(d.s){sx=d.s;sel=null}if(d.c){capa=d.c;sel=null}
+if(d.o&&d.o===sel){sel=null;foco=false;zoom=1}else if(d.o){sel=d.o;const u=log.at(-1);if(!u||u.o!=d.o||u.s!=sx){log.push({o:d.o,s:sx});save()}}
+if(d.a)ans[d.k]=+d.a;if('x'in d){log=[];save()}
+draw();
+}
+document.addEventListener('click',ev=>{if(ev.target.closest('summary[data-o]'))ev.preventDefault();act(ev.target)});
+document.addEventListener('keydown',ev=>{if((ev.key=='Enter'||ev.key==' ')&&ev.target.matches('g.o')){ev.preventDefault();act(ev.target)}});
+let det=null,part=null,all=true,ruteo='dig',zoom=1,rot=0,live=null,R=null;
+try{R=new THREE.WebGLRenderer({antialias:true})}catch(x){}
+// parte:función:formas (e x y z rx ry rz | t radio puntos xyz)
+const G={
+enc:'Lóbulo frontal:Movimiento voluntario, lenguaje y planificación:e 150 25 9 21 15 15;Lóbulo parietal:Sensibilidad y orientación:e 150 20 -10 21 13 13;Lóbulos temporales:Audición y memoria:e 132 37 2 8 8 14|e 168 37 2 8 8 14;Lóbulo occipital:Visión:e 150 32 -19 17 11 9;Cerebelo:Equilibrio y coordinación:e 150 44 -14 13 8 9;Tronco encefálico:Respiración y ritmo cardiaco:t 4 150 36 -4 150 56 -4',
+med:'Médula:Conducción y reflejos:t 3 150 54 -10 150 120 -14 150 220 -10;Nervios raquídeos:Llevan señales al cuerpo:t 1 120 120 -5 150 100 -13 180 120 -5|t 1 122 200 -5 150 170 -13 178 200 -5',
+hip:'Adenohipófisis:Secreta GH, ACTH, TSH y otras:e 148 42 6 4 4 4;Neurohipófisis:Libera ADH y oxitocina:e 154 42 3 3 3 3',
+tir:'Lóbulo derecho:Produce T3 y T4:e 143 82 10 5 9 4;Lóbulo izquierdo:Produce T3 y T4:e 157 82 10 5 9 4;Istmo:Une ambos lóbulos:t 2 143 85 12 157 85 12',
+pan:'Cabeza:Encajada en el duodeno:e 140 180 2 9 8 5;Cuerpo:Secreta insulina y enzimas:t 5 144 178 2 165 173 0;Cola:Llega hasta el bazo:t 3 165 173 0 180 167 -4',
+tra:'Laringe:Voz y protección de la vía aérea:e 150 72 6 7 9 7;Tráquea:Conduce el aire:t 4 150 78 5 150 116 3;Bronquios:Entran en cada pulmón:t 3 128 133 2 150 116 3 172 133 2',
+pul:'Lóbulo superior derecho:Intercambio gaseoso:e 127 118 0 16 19 16;Lóbulo medio derecho:Solo existe en el derecho:e 123 138 4 18 9 16;Lóbulo inferior derecho:Intercambio gaseoso:e 124 154 -4 19 13 17;Lóbulo superior izquierdo:Deja hueco al corazón:e 173 121 0 16 22 16;Lóbulo inferior izquierdo:Intercambio gaseoso:e 176 151 -4 18 16 17',
+cor:'Aurícula derecha:Recibe sangre de las cavas:e 143 133 12 8 9 8;Ventrículo derecho:Envía sangre a los pulmones:e 148 147 18 10 12 8;Aurícula izquierda:Recibe sangre oxigenada:e 160 130 6 8 8 8;Ventrículo izquierdo:Impulsa sangre al cuerpo:e 160 147 12 10 15 10;Arco aórtico:Salida principal de sangre:t 4 153 138 10 148 112 10 160 110 0 159 135 -6;Arteria pulmonar:Lleva sangre a los pulmones:t 3.5 149 140 19 156 118 16 170 116 2|t 3 156 118 16 132 118 0;Válvula tricúspide:Evita el reflujo a la aurícula derecha:e 145 140 16 5 2 5;Válvula mitral:Evita el reflujo a la aurícula izquierda:e 160 138 9 5 2 5;Válvula pulmonar:Impide el retorno al ventrículo derecho:e 149 136 20 3.5 2 3.5;Válvula aórtica:Impide el retorno al ventrículo izquierdo:e 153 135 12 3.5 2 3.5',
+aor:'Aorta:Lleva sangre oxigenada:t 4 155 112 -4 155 190 -4 153 235 0;Vena cava:Devuelve sangre al corazón:t 4 143 100 0 143 190 -2 146 235 0;Ilíacos:Riegan pelvis y piernas:t 3 132 270 4 150 235 0 168 270 4',
+eso:'Esófago:Peristaltismo hacia el estómago:t 3 150 62 -2 150 130 -8 160 166 0;Cardias:Evita el reflujo:e 160 166 2 5 4 5',
+hig:'Lóbulo derecho:Metabolismo y bilis:e 130 171 8 22 14 16;Lóbulo izquierdo:Almacena glucógeno:e 156 167 12 14 7 9;Vesícula biliar:Guarda la bilis:e 134 185 20 5 8 5',
+est:'Fundus:Acumula gas:e 172 166 6 9 9 9;Cuerpo:Mezcla con ácido y pepsina:t 10 171 170 8 170 185 10 158 191 12;Píloro:Regula el paso al duodeno:t 4 158 191 12 143 186 12',
+idl:'Duodeno:Recibe bilis y jugo pancreático:t 4 143 186 10 137 195 6 140 206 8 156 204 8;Yeyuno:Principal absorción:t 5 156 204 8 140 206 16 133 214 18 150 212 22 166 207 16 168 218 18 152 222 22 136 224 16 140 232 20 156 228 22;Íleon:Absorbe B12 y sales biliares:t 4.5 156 228 22 168 232 14 160 242 18 146 236 22 134 240 16 146 246 18 138 248 12 130 242 10',
+igr:'Ciego y apéndice:Inicio del colon:e 126 242 8 8 8 8|t 2 126 248 8 132 258 8;Colon ascendente:Absorbe agua:t 7 124 238 8 122 200 6;Colon transverso:Absorbe sales:t 7 122 200 6 150 196 24 180 198 6;Colon descendente:Almacena heces:t 7 180 198 6 178 244 4;Sigma y recto:Evacuación:t 6 178 244 4 162 256 0 150 262 -8 150 282 -10',
+rin:'Corteza:Filtra en los glomérulos:e 126 192 -14 10 16 7|e 174 192 -14 10 16 7;Médula renal:Concentra la orina:e 129 192 -10 6 10 6|e 171 192 -10 6 10 6;Pelvis renal:Recoge la orina:e 135 194 -8 4 6 4|e 165 194 -8 4 6 4;Cálices:Conducen la orina a la pelvis renal:t 1.2 128 184 -6 135 194 -8 128 204 -6|t 1.2 172 184 -6 165 194 -8 172 204 -6',
+ure:'Uréter derecho:Peristaltismo hasta la vejiga:t 2 135 196 -8 134 230 -2 144 258 4;Uréter izquierdo:Peristaltismo hasta la vejiga:t 2 165 196 -8 166 230 -2 156 258 4',
+vej:'Cuerpo vesical:Almacena orina:e 150 262 10 14 12 11;Cuello y uretra:Control de la micción:t 3 150 272 10 150 288 10',
+ova:'Ovario derecho:Óvulos y hormonas:e 128 250 2 7 5 5;Ovario izquierdo:Óvulos y hormonas:e 172 250 2 7 5 5',
+ute:'Útero:Aloja el embarazo:e 150 253 0 10 12 8;Cérvix y vagina:Canal del parto:t 4 150 263 0 150 285 4;Trompas:Lugar de la fecundación:t 2 130 248 2 142 240 0 150 243 0 158 240 0 170 248 2',
+pro:'Próstata:Líquido seminal:e 150 277 6 9 7 8;Vesículas seminales:Aportan fructosa:e 141 268 -2 6 4 4|e 159 268 -2 6 4 4',
+tes:'Testículos:Espermatozoides y testosterona:e 143 303 10 6 9 6|e 157 303 10 6 9 6;Epidídimos:Maduran los espermatozoides:t 2 139 296 6 136 305 6 141 312 8|t 2 161 296 6 164 305 6 159 312 8',
+cra:'Neurocráneo:Protege el encéfalo:e 150 30 -3 25 24 26;Mandíbula:Masticación:t 4 134 48 8 140 64 18 150 68 22 160 64 18 166 48 8',
+cos:'Esternón:Ancla las costillas:t 4 150 105 24 150 160 26;Costillas:Protegen el tórax:t 2 150 104 -14 112 118 0 148 116 25|t 2 150 104 -14 188 118 0 152 116 25|t 2 150 128 -16 108 144 2 148 140 26|t 2 150 128 -16 192 144 2 152 140 26|t 2 150 152 -16 110 170 2 146 162 24|t 2 150 152 -16 190 170 2 154 162 24;Columna:Eje y protección medular:t 5 150 60 -14 150 130 -22 150 200 -12 150 250 -16',
+pel:'Ilíacos:Sostienen las vísceras:t 6 148 250 -16 118 232 -4 130 265 4|t 6 152 250 -16 182 232 -4 170 265 4;Pubis e isquion:Apoyo y sedestación:t 4 130 265 4 140 284 8 150 276 12 160 284 8 170 265 4',
+fem:'Cabeza y cuello:Articulan la cadera:e 133 266 4 7 7 7|e 167 266 4 7 7 7;Diáfisis:Soporta el peso:t 4 126 275 0 137 360 0|t 4 174 275 0 163 360 0;Cóndilos:Forman la rodilla:e 137 363 0 8 6 8|e 163 363 0 8 6 8',
+pec:'Pectoral mayor:Aduce y rota el brazo:e 128 118 24 21 15 6|e 172 118 24 21 15 6',
+bic:'Vientre muscular:Flexiona el codo:e 96 145 6 8 26 8|e 204 145 6 8 26 8;Tendones:Unen músculo y hueso:t 2 108 108 2 96 145 6 89 184 4|t 2 192 108 2 204 145 6 211 184 4',
+abd:'Recto abdominal:Flexiona el tronco:e 141 178 26 8 17 4|e 159 178 26 8 17 4|e 141 214 28 8 17 4|e 159 214 28 8 17 4;Línea alba:Unión central fibrosa:t 2 150 160 30 150 240 30',
+cua:'Recto femoral:Extiende la rodilla:e 133 320 14 8 42 7|e 167 320 14 8 42 7;Vastos:Estabilizan la rótula:e 124 332 6 7 32 7|e 176 332 6 7 32 7',
+baz:'Bazo:Filtra la sangre:e 184 170 -8 9 14 8;Hilio:Entrada de vasos:e 176 170 -6 3 6 3',
+gan:'Cervicales:Filtran linfa de la cabeza:e 140 72 6 4 4 4|e 160 72 6 4 4 4;Axilares:Drenan el brazo y la mama:e 112 112 6 4 4 4|e 188 112 6 4 4 4;Inguinales:Drenan la pierna:e 132 278 14 4 4 4|e 168 278 14 4 4 4'};
+const RP={dig:'150 58 150 70 150 120 168 178 150 220 124 215 150 262 150 285',res:'150 46 150 60 150 72 150 100 166 126 178 138 184 150',cir:'143 100 143 133 148 148 150 120 180 135 170 128 160 130 160 148 155 200',ner:'92 250 108 150 150 110 150 30 150 130 192 150 208 250',uri:'126 192 134 230 150 262 150 290',end:'150 32 150 42 150 82 157 177',rep:{h:'158 303 165 290 162 262 150 274 150 310',m:'128 250 135 242 150 252 150 265 150 285'},oseo:'150 25 150 130 120 135 130 260 137 360',mus:'150 30 120 120 110 130 96 145 90 190',lin:'137 360 135 278 150 200 152 110 170 92'};
+const X={
+enc:'Tálamo:filtra la información sensitiva;Hipotálamo:temperatura, hambre, sed y control hormonal;Meninges:protegen el sistema nervioso;Ventrículos:producen y contienen líquido cefalorraquídeo',
+med:'Sustancia gris:integra reflejos;Sustancia blanca:vías ascendentes y descendentes;Raíz dorsal:entrada sensitiva;Raíz ventral:salida motora;Cola de caballo:inerva pelvis y piernas',
+hip:'Tallo hipofisario:la une al hipotálamo',
+tir:'Folículos:almacenan hormona tiroidea;Células C:secretan calcitonina;Paratiroides (glándulas vecinas):elevan el calcio en sangre',
+pan:'Proceso uncinado:prolongación de la cabeza;Conducto pancreático:lleva enzimas al duodeno;Islotes, células beta:insulina;Islotes, células alfa:glucagón;Acinos:enzimas digestivas',
+tra:'Epiglotis:cierra la laringe al tragar;Cuerdas vocales:fonación;Cartílagos traqueales:mantienen abierta la vía;Carina:punto de bifurcación, desencadena la tos;Mucosa ciliada:arrastra moco y partículas',
+pul:'Pleura:reduce la fricción al respirar;Hilio:entrada de bronquios y vasos;Bronquiolos:regulan el paso del aire;Alvéolos:intercambio de oxígeno y CO₂;Surfactante:evita el colapso alveolar',
+cor:'Nodo sinusal:marcapasos natural;Nodo AV:retrasa el impulso;Tabique:separa lados derecho e izquierdo;Arterias coronarias:riegan el miocardio;Pericardio:envuelve y protege',
+aor:'Carótidas:riegan cabeza y cuello;Subclavias:riegan los brazos;Arterias renales:llevan sangre a los riñones;Válvulas venosas:evitan el reflujo, sobre todo en piernas',
+eso:'Esfínter superior:impide la entrada de aire;Mucosa:protege del roce;Capa muscular:genera la peristalsis',
+hig:'Lóbulo caudado y cuadrado:completan los cuatro lóbulos;Lobulillos:unidad funcional;Vena porta:trae nutrientes del intestino;Arteria hepática:aporta oxígeno;Conductos biliares:transportan la bilis',
+est:'Antro:tritura el alimento;Curvaturas mayor y menor:bordes e inserción de los omentos;Células parietales:ácido clorhídrico y factor intrínseco;Células principales:pepsinógeno;Células mucosas:moco protector',
+idl:'Vellosidades:aumentan la superficie de absorción;Microvellosidades:enzimas y absorción;Válvula ileocecal:evita el reflujo desde el colon;Mesenterio:sujeta y lleva vasos',
+igr:'Flexuras hepática y esplénica:cambios de dirección;Haustras:segmentan y mezclan;Tenias:bandas musculares longitudinales;Conducto anal y esfínteres:continencia',
+rin:'Nefrona:unidad funcional;Glomérulo:filtra la sangre;Túbulo proximal:reabsorbe la mayor parte;Asa de Henle:concentra la orina;Túbulo colector:ajusta el agua;Cápsula:protege',
+ure:'Capa muscular:impulsa la orina;Unión ureterovesical:evita el reflujo',
+vej:'Músculo detrusor:contrae para vaciar;Trígono:zona entre uréteres y uretra;Esfínter interno:control involuntario;Esfínter externo:control voluntario',
+ova:'Folículos:maduran los óvulos;Cuerpo lúteo:secreta progesterona',
+ute:'Fondo:parte superior;Endometrio:acoge el embrión;Miometrio:contracciones del parto;Fimbrias:captan el óvulo;Vulva:genitales externos, protegen la entrada',
+pro:'Uretra prostática:paso de orina y semen;Conductos eyaculadores:vierten el semen a la uretra',
+tes:'Túbulos seminíferos:producen espermatozoides;Células de Leydig:testosterona;Conducto deferente:transporta espermatozoides;Escroto:regula la temperatura;Pene:micción y copulación',
+cra:'Frontal:protege la frente;Parietales:techo del cráneo;Temporales:alojan el oído;Occipital:base posterior;Esfenoides y etmoides:base del cráneo y órbitas;Maxilar:dientes superiores',
+cos:'Vértebras cervicales (7):mueven la cabeza;Torácicas (12):sujetan costillas;Lumbares (5):soportan peso;Sacro y cóccix:anclan la pelvis;Discos:amortiguan',
+pel:'Ilion:inserción muscular;Isquion:apoyo al sentarse;Pubis:cierra por delante;Acetábulo:recibe el fémur',
+fem:'Trocánteres:inserción muscular;Periostio:nutre y repara;Médula ósea:produce células o almacena grasa',
+pec:'Pectoral menor:estabiliza la escápula',
+bic:'Cabeza larga:estabiliza el hombro;Cabeza corta:ayuda a flexionar el brazo',
+abd:'Oblicuos:rotan el tronco;Transverso:comprime el abdomen',
+cua:'Vasto lateral:extiende la rodilla;Vasto medial:estabiliza la rótula;Vasto intermedio:extiende la rodilla;Tendón rotuliano:transmite la fuerza a la tibia',
+baz:'Pulpa roja:retira glóbulos rojos viejos;Pulpa blanca:respuesta inmunitaria;Cápsula:protege',
+gan:'Corteza:linfocitos B;Paracorteza:linfocitos T;Médula:células plasmáticas y drenaje'};
+const lista=t=>'<ul>'+t.split(';').map(s=>{const[n,f]=s.split(':');return`<li><b>${n}</b>: ${f}.</li>`}).join('')+'</ul>';
+const partes=i=>lista(G[i].split(';').map(s=>s.split(':').slice(0,2).join(':')).join(';')+';'+X[i]);
+const hue=(i,n)=>`hsl(${i*330/n|0},95%,62%)`;
+const chips=(k,s)=>{const a=ruta(k,s).split(/[.;]/)[0].split('→');return a.map((t,i)=>`<span class="chip" style="background:${hue(i,a.length)}">${i+1}. ${t.trim()}</span>`).join('')};
+const V=(x,y,z=0)=>new THREE.Vector3(x-150,230-y,z);
+function shp(g,str,col,op=1){const a=str.split(' '),t=a.shift(),n=a.map(Number);const mat=new THREE.MeshPhongMaterial({color:col,transparent:op<1,opacity:op,depthWrite:op>.5,shininess:50});let m;
+if(t=='e'){m=new THREE.Mesh(new THREE.SphereGeometry(1,48,32),mat);m.position.copy(V(n[0],n[1],n[2]));m.scale.set(n[3],n[4],n[5]);deform(m,forma);mat.emissive.set(col).multiplyScalar(.12)}else{const r=n.shift(),p=[];for(let i=0;i<n.length;i+=3)p.push(V(n[i],n[i+1],n[i+2]));m=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p),96,r,12),mat);if(forma=='igr')haustra(m.geometry,new THREE.CatmullRomCurve3(p));[p[0],p.at(-1)].forEach(q=>{const c=new THREE.Mesh(new THREE.SphereGeometry(r,10,8),mat);c.position.copy(q);m.add(c)})}
+g.add(m);return m}
+function organ(g,id,hi,sp,op){forma=id;const o=O.find(o=>o[0]==id);G[id].split(';').forEach((s,i)=>{const col=new THREE.Color(hi?'#ffe14d':S[o[1]][1]).offsetHSL(sp==null?0:i*.13,0,sp==null?i*.04:0);s.split(':')[2].split('|').forEach(f=>{const m=shp(g,f,col,sp!=null&&part!=null&&part!=i?.12:op);m.userData.o=id;m.userData.p=i;m.children.forEach(c=>c.userData.o=id)})});forma=null}
+function man(g,s){const h=s=='h',w=h?0:8,skin=(f)=>shp(g,f,'#2f7fd6',.17);
+skin('e 150 37 -2 31 38 31');skin('t 13 150 65 -3 150 95 -4');skin(`e 150 135 -2 ${h?58:49} 55 32`);skin(`e 150 200 -2 ${h?38:34} 48 27`);skin(`e 150 255 -2 ${h?43:50} 37 30`);
+[-1,1].forEach(d=>{const x=v=>150+d*v;skin(`t 13 ${x(48-w)} 105 -4 ${x(60-w)} 165 -4 ${x(72-w)} 235 0`);skin(`t 21 ${x(24)} 270 0 ${x(15)} 360 0 ${x(13)} 445 0`);
+const bone=(r,p)=>shp(g,`t ${r} ${p}`,'#e8eef5',.75);bone(3,`${x(2)} 98 14 ${x(45-w)} 101 0`);bone(3.5,`${x(48-w)} 105 -4 ${x(60-w)} 165 -4`);bone(2,`${x(60-w)} 165 -2 ${x(72-w)} 232 0`);bone(2,`${x(57-w)} 165 -6 ${x(69-w)} 232 -4`);bone(4,`${x(13)} 370 0 ${x(13)} 440 0`);
+for(let f=-2;f<3;f++)bone(1,`${x(72-w)} 235 0 ${x(74-w+f*4)} 262 0`)});
+['cra','cos','pel','fem'].forEach(id=>G[id].split(';').forEach(q=>q.split(':')[2].split('|').forEach(f=>shp(g,f,'#e8eef5',id=='cra'?.3:.45))))}
+function route(g,k,s){const n=(k=='rep'?RP.rep[s]:RP[k]).split(' ').map(Number),p=[];for(let i=0;i<n.length;i+=2)p.push(V(n[i],n[i+1],34));p.forEach((q,i)=>{const b=new THREE.Mesh(new THREE.SphereGeometry(5,12,10),new THREE.MeshBasicMaterial({color:new THREE.Color(hue(i,p.length))}));b.position.copy(q);g.add(b);if(i){const c=new THREE.LineCurve3(p[i-1],q);g.add(new THREE.Mesh(new THREE.TubeGeometry(c,1,2,8),new THREE.MeshBasicMaterial({color:new THREE.Color(hue(i-1,p.length))})))}})}
+function scene(build){const sc=new THREE.Scene(),g=new THREE.Group();sc.add(new THREE.HemisphereLight(0xffffff,0x223355,.9));const l=new THREE.DirectionalLight(0xffffff,.6);l.position.set(1,1,2);sc.add(l,g);build(g);return{sc,g,cam:new THREE.PerspectiveCamera(30,.7,1,4000)}}
+let forma=null,foco=false,dist=940,goal=940;const cur=new THREE_V(),tgt=new THREE_V();
+function THREE_V(){return window.THREE?new THREE.Vector3():null}
+function deform(m,id){if(!['enc','pul','cor','rin','hig','baz'].includes(id))return;const g=m.geometry,a=g.attributes.position,s=m.position.x<0?1:-1;for(let i=0;i<a.count;i++){let x=a.getX(i),y=a.getY(i),z=a.getZ(i);
+if(id=='enc'){const k=1+.07*Math.sin(11*x+4*Math.sin(7*y))*Math.sin(10*z+3*Math.sin(8*x));x*=k;y*=k;z*=k}
+if(id=='pul'){if(y>0){const k=1-.5*y*y;x*=k;z*=k}if(y<-.68)y=-.68-(y+.68)*.25*Math.abs(x)}
+if(id=='cor'){if(y<0){x*=1+.55*y;z*=1+.45*y}x-=.3*y}
+if((id=='rin'||id=='baz')&&x*s>0)x*=1-.55*Math.exp(-7*y*y);
+if(id=='hig'){y*=1-.5*x;if(y<0)y*=.75}
+a.setXYZ(i,x,y,z)}g.computeVertexNormals()}
+function haustra(g,c){const a=g.attributes.position,v=new THREE.Vector3();for(let i=0;i<a.count;i++){const s=Math.floor(i/13),q=c.getPointAt(s/96);v.fromBufferAttribute(a,i).sub(q).multiplyScalar(.85+.35*Math.abs(Math.sin(s*.55))).add(q);a.setXYZ(i,v.x,v.y,v.z)}g.computeVertexNormals()}
+function encuadrar(){const b=new THREE.Box3(),ids=sel?[sel]:foco?O.filter(o=>o[1]==capa).map(o=>o[0]):[];live.g.rotation.y=0;live.g.updateMatrixWorld(true);
+if(det){live.g.traverse(m=>{if(m.isMesh&&part!=null&&m.userData.p===part)b.expandByObject(m)})}else live.g.children.forEach(m=>{if(ids.includes(m.userData.o))b.expandByObject(m)});
+if(b.isEmpty()){tgt.set(0,0,0);goal=940}else{b.getCenter(tgt);const z=b.getSize(new THREE.Vector3());goal=Math.min(940,Math.max(z.y,z.x/.7,45)*2.5)}
+const deco=(r,y)=>{const t=new THREE.Mesh(new THREE.TorusGeometry(r,.7,6,90),new THREE.MeshBasicMaterial({color:0x35e6ff,transparent:true,opacity:.6}));t.rotation.x=Math.PI/2;t.position.y=y;live.sc.add(t);return t};
+live.scan=deco(105,0);deco(100,-228);deco(130,-232);const gr=new THREE.GridHelper(700,28,0x1a8fb0,0x0d3a55);gr.position.y=-236;live.sc.add(gr);
+if(sel||det)requestAnimationFrame(()=>$('#st')&&$('#st').scrollIntoView({block:'nearest'}))}
+function paint(){if(!live)return;live.g.rotation.y=rot;const t=tgt.clone().applyAxisAngle(new THREE.Vector3(0,1,0),rot);cur.lerp(t,.12);dist+=(goal-dist)*.12;live.cam.position.set(cur.x,cur.y,cur.z+dist*zoom);if(R.domElement.width!=600||R.domElement.height!=857)R.setSize(600,857,false);R.render(live.sc,live.cam)}
+const quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
+if(R)(function loop(ms){if(live&&R.domElement.isConnected){if(live.scan&&!quieto)live.scan.position.y=220*Math.sin((ms||0)/1600);paint()}requestAnimationFrame(loop)})();
+const cache={};
+function snap(s,ids,k){if(!R)return'';const key=s+ids+k;if(!cache[key]){const v=scene(g=>{man(g,s);ids.forEach(i=>organ(g,i,!k,null,1));if(k)route(g,k,s)});v.cam.position.z=940;R.setSize(420,600,false);R.render(v.sc,v.cam);cache[key]=R.domElement.toDataURL('image/jpeg',.85)}return cache[key]}
+function detail(){const o=O.find(o=>o[0]==det);return`<div class="row">${btn('Volver al cuerpo','data-b="1"')}${btn('Acercar','data-zm="0.8"')}${btn('Alejar','data-zm="1.25"')}</div><h2>${o[2]}</h2><div id="st"></div><p class="mute">Gira con el dedo. Toca una parte para aislarla.</p>`+G[det].split(';').map((s,i)=>`<div class="box">${btn(s.split(':')[0],`data-p="${i}"`,part===i)} ${s.split(':')[1]}</div>`).join('')+'<div class="box"><b>Otras partes</b>'+lista(X[det])+'</div>'}
+function resumen(){const k=ruteo,ids=O.filter(o=>o[1]==k&&(!o[5]||o[5]==sx)).map(o=>o[0]);return`<div class="row">${btn('Volver al atlas','data-t="Atlas"')}</div><div class="dark"><h2>Resumen: sistema ${S[k][0].toLowerCase()}</h2><p>${S[k][2]}</p>${chips(k,sx)}<img alt="Recorrido por colores" src="${snap(sx,ids,k)}">`+ids.map(i=>{const o=O.find(o=>o[0]==i);return`<div class="box sum"><img alt="${o[2]}" src="${snap(sx,[i])}"><div><b>${o[2]}</b><br>${o[3]}<br>${partes(i)}</div></div>`}).join('')+'</div>'}
+function after(){live=null;const st=$('#st');if(!st)return;if(!R){st.innerHTML='<p>Este dispositivo no permite mostrar 3D.</p>';return}
+if(det)live=scene(g=>{const c=new THREE.Group();organ(c,det,false,1,1);const b=new THREE.Box3().setFromObject(c),m=b.getCenter(new THREE.Vector3()),z=b.getSize(new THREE.Vector3()),f=Math.min(300/z.x,400/z.y,8);c.scale.setScalar(f);c.position.copy(m).multiplyScalar(-f);g.add(c)});
+else live=scene(g=>{man(g,sx);O.filter(o=>(!o[5]||o[5]==sx)&&(o[1]==capa||all&&!['mus','oseo'].includes(o[1]))).forEach(o=>organ(g,o[0],o[0]==sel,null,sel&&o[0]!=sel?.22:o[1]==capa?1:.55));route(g,capa,sx)});
+encuadrar();st.appendChild(R.domElement);paint()}
+if(R){const c=R.domElement;let x0,x,moved;
+c.onpointerdown=e=>{x0=x=e.clientX;moved=false;c.setPointerCapture(e.pointerId)};
+c.onpointermove=e=>{if(x==null)return;rot+=(e.clientX-x)*.012;x=e.clientX;if(Math.abs(x-x0)>6)moved=true;paint()};
+c.onpointercancel=()=>x=null;
+c.onpointerup=e=>{x=null;if(moved||det||!live)return;const b=c.getBoundingClientRect(),ray=new THREE.Raycaster();ray.setFromCamera({x:(e.clientX-b.left)/b.width*2-1,y:1-(e.clientY-b.top)/b.height*2},live.cam);const h=ray.intersectObjects(live.g.children,true).find(h=>h.object.userData.o);if(!h)return;const id=h.object.userData.o;if(id===sel){sel=null;foco=false;zoom=1;draw();return}sel=id;capa=O.find(o=>o[0]==id)[1];log.push({o:id,s:sx});save();draw()}}
+draw();
+</script></body></html>
